@@ -16,6 +16,10 @@ Optional:
     - ticket (block):
         - number (optional)
         - system (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -35,6 +39,20 @@ EOT
       number = optional(string)
       system = optional(string)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.pim_active_role_assignments : (
+        can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.principal_id))
+      )
+    ])
+    error_message = "must be a valid UUID"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
